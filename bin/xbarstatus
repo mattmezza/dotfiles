@@ -5,7 +5,16 @@ load() {
 }
 
 mem() {
-    PERCENT=false TOT=false memory
+    local value color
+    {
+        IFS= read -r value
+        IFS= read -r color || color=
+        if [[ $color =~ ^#[[:xdigit:]]{6}$ ]]; then
+            printf '^c%s^%s^d^' "$color" "$value"
+        else
+            printf '%s' "$value"
+        fi
+    } < <(PERCENT=false TOT=false memory)
 }
 
 batt() {
