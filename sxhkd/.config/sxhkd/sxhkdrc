@@ -113,7 +113,7 @@ mod4 + ctrl + {minus,equal}
 	mwmc gap {-5,+5}
 
 # --- floating window geometry (also: hold mod4 and drag = move, mod4+right-drag = resize) ---
-mod4 + ctrl + space
+mod4 + ctrl + alt + space
     mwmc win center
 mod4 + ctrl + shift + {h,j,k,l}
 	mwmc win resize {-20 0,0 20,0 -20,20 0}
@@ -135,8 +135,13 @@ mod4 + ctrl + r
     mwmc reload
 mod4 + ctrl + b
     mwmc bar toggle
-mod4 + ctrl + t
+mod4 + ctrl + @space
+    mwmc palette toggle
+mod4 + ctrl + 0
     mwmc traybar toggle
+# Number the remaining segments in their configured order.
+mod4 + ctrl + {1-9}
+    mwmc segment list | sed -E '/^(tags|spaces|layout|title|status|tray) /d; s/ .*//' | sed -n '{1-9}p' | xargs -r mwmc segment toggle
 mod4 + ctrl + shift + Escape
 	mwmc quit
 
