@@ -9,7 +9,6 @@ xcape -e 'Control_L=Escape'
 nm-applet &
 gsettings set org.blueman.general plugin-list "['!ConnectionNotifier']"
 blueman-applet &
-xbarstatus &
 picom &
 clipmenud &
 sxhkd &
