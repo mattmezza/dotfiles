@@ -4,19 +4,6 @@ load() {
     cut -d ' ' -f1,2,3 /proc/loadavg | sed 's/ /|/g'
 }
 
-mem() {
-    local value color
-    {
-        IFS= read -r value
-        IFS= read -r color || color=
-        if [[ $color =~ ^#[[:xdigit:]]{6}$ ]]; then
-            printf '^c%s^%s^d^' "$color" "$value"
-        else
-            printf '%s' "$value"
-        fi
-    } < <(PERCENT=false TOT=false memory)
-}
-
 batt() {
     battery -ss -b0
 }
@@ -27,7 +14,6 @@ updates() {
 
 BATT=$(batt)
 LOAD=$(load)
-MEM=$(mem)
 #UPD=$(updates)
 
 while true; do
@@ -40,7 +26,6 @@ while true; do
 
     if [ $every_3s -eq 0 ]; then
         LOAD=$(load)
-        MEM=$(mem)
     fi
 
     if [ $every_5m -eq 0 ]; then
@@ -51,8 +36,8 @@ while true; do
 #        UPD=$(updates)
 #    fi
 
-    # STATUS="B$BATT L$LOAD M$MEM V$(volume) B$(brightness) K$(key-light) U$UPD"
-    STATUS="B$BATT L$LOAD M$MEM V$(volume) B$(brightness)"
+    # STATUS="B$BATT L$LOAD V$(volume) B$(brightness) K$(key-light) U$UPD"
+    STATUS="B$BATT L$LOAD V$(volume) B$(brightness)"
 
     if [ "$1" = '-d' ]; then
         echo "$STATUS"
