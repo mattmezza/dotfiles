@@ -59,7 +59,7 @@ while true; do
     if [ "$1" = '-d' ]; then
         echo "$STATUS"
     else
-        xsetroot -name "$STATUS"
+        xsetroot -name "$STATUS" || exit
     fi
     sleep 1
 done
