@@ -1,9 +1,5 @@
 #!/bin/env bash
 
-load() {
-    cut -d ' ' -f1,2,3 /proc/loadavg | sed 's/ /|/g'
-}
-
 batt() {
     battery -ss -b0
 }
@@ -13,20 +9,14 @@ updates() {
 }
 
 BATT=$(batt)
-LOAD=$(load)
 #UPD=$(updates)
 
 while true; do
     now=$(date +%s)
-    every_3s=$((now % 3))
     every_1m=$((now % 60))
     every_5m=$((now % 300))
     every_1h=$((now % 3600))
     every_6h=$((now % 21600))
-
-    if [ $every_3s -eq 0 ]; then
-        LOAD=$(load)
-    fi
 
     if [ $every_5m -eq 0 ]; then
         BATT=$(batt)
@@ -36,8 +26,8 @@ while true; do
 #        UPD=$(updates)
 #    fi
 
-    # STATUS="B$BATT L$LOAD V$(volume) B$(brightness) K$(key-light) U$UPD"
-    STATUS="B$BATT L$LOAD V$(volume) B$(brightness)"
+    # STATUS="B$BATT V$(volume) B$(brightness) K$(key-light) U$UPD"
+    STATUS="B$BATT V$(volume) B$(brightness)"
 
     if [ "$1" = '-d' ]; then
         echo "$STATUS"
