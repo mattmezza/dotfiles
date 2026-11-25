@@ -9,6 +9,7 @@ xcape -e 'Control_L=Escape'
 if command -v mwm-tray >/dev/null 2>&1; then
     mwm-tray wifi &
     mwm-tray bluetooth &
+    mwm-tray notifications &
 else
     nm-applet &
     gsettings set org.blueman.general plugin-list "['!ConnectionNotifier']"
