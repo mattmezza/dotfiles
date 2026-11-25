@@ -6,9 +6,14 @@ WM="mwm"
 nod &
 setxkb us altgr-intl
 xcape -e 'Control_L=Escape'
-nm-applet &
-gsettings set org.blueman.general plugin-list "['!ConnectionNotifier']"
-blueman-applet &
+if command -v mwm-tray >/dev/null 2>&1; then
+    mwm-tray wifi &
+    mwm-tray bluetooth &
+else
+    nm-applet &
+    gsettings set org.blueman.general plugin-list "['!ConnectionNotifier']"
+    blueman-applet &
+fi
 picom &
 clipmenud &
 sxhkd &
