@@ -54,7 +54,7 @@ mod4 + f
     nemo ~/Downloads &> /dev/null
 
 mod4 + control + w
-    wallpaper-set-img && mwmc reload
+    desktop next
 
 mod4 + shift + b
     st -t "btop" btop

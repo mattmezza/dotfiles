@@ -1,26 +1,15 @@
 #!/bin/env bash
 
-# Keep the wallpaper hotkey on the same session state as Desktop.
+# Use Desktop's session state when it is available.
 if command -v desktop >/dev/null 2>&1; then
-    desktop next || exit $?
-    img=$(desktop status) || exit $?
-    case "${img,,}" in
-        *.jpg|*.jpeg|*.png|*.webp) ;;
-        *) exit 0 ;;
-    esac
-else
-    IFS= read -r -d '' img < <(
-        find -L "${XDG_CONFIG_HOME:-$HOME/.config}/wallpapers" -maxdepth 2 -type f \
-            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
-            ! -iname 'thumbnail.webp' ! -iname 'preview.webp' \
-            -print0 | shuf -z -n 1
-    ) || exit 1
-    feh --bg-fill "$img" --bg-fill "$img" || exit $?
+    exec desktop next
 fi
-# --check-contrast: lift any palette colour that is too dark to read on the
-# generated background (esp. for dark/low-contrast wallpapers). NOTE: wallust
-# 3.5.2 only honours this as a CLI flag, not from wallust.toml.
-timeout 3 wallust run "$img" --check-contrast
-xrdb -merge ~/.Xresources
-# tell already-running st windows to reload Xresources (colors/font)
-pkill -USR1 -x st 2>/dev/null
+
+IFS= read -r -d '' img < <(
+    find -L "${XDG_CONFIG_HOME:-$HOME/.config}/wallpapers" -maxdepth 2 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        ! -iname 'thumbnail.webp' ! -iname 'preview.webp' \
+        -print0 | shuf -z -n 1
+) || exit 1
+feh --bg-fill "$img" --bg-fill "$img" || exit $?
+DESKTOP_WALLPAPER="$img" DESKTOP_MEDIA=image exec wallpaper-theme

@@ -7,7 +7,7 @@ backend = "kmeans"
 color_space = "lab"
 # Lift colors too dark to read on the background. NOTE: wallust 3.5.2 ignores
 # this key from the config file — it only takes effect as the `--check-contrast`
-# CLI flag (see wallpaper-set-img). Kept here to document intent / future-proof.
+# CLI flag (see wallpaper-theme). Kept here to document intent / future-proof.
 check_contrast = true
 
 [templates]

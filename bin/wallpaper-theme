@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+image=${DESKTOP_WALLPAPER:?Set DESKTOP_WALLPAPER to the applied media file}
+runtime=${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}
+mkdir -p "$runtime"
+exec 9>"$runtime/desktop-wallust.lock"
+flock -x 9
+
+set --
+if [ "${DESKTOP_MEDIA:-image}" = video ]; then
+    if [ -n "${DESKTOP_PACKAGE:-}" ] && [ -r "$DESKTOP_PACKAGE/thumbnail.webp" ]; then
+        image=$DESKTOP_PACKAGE/thumbnail.webp
+    else
+        poster=$(mktemp --tmpdir="$runtime" --suffix=.png desktop-wallust.XXXXXXXX)
+        trap 'rm -f -- "$poster"' EXIT
+        timeout 8 ffmpeg -nostdin -v error -y -threads 2 -i "$image" \
+            -map 0:V:0 -vf 'scale=640:-2' -frames:v 1 -threads 1 "$poster"
+        image=$poster
+        set -- --no-cache
+    fi
+fi
+
+timeout 8 wallust run --quiet --check-contrast --skip-sequences "$@" "$image"
+xrdb -merge "$HOME/.Xresources"
+if xprop -root _NET_SUPPORTING_WM_CHECK | grep -q 'window id'; then
+    mwmc reload >/dev/null 2>&1 || :
+fi
+pkill -USR1 -u "$(id -u)" -x st 2>/dev/null || :
