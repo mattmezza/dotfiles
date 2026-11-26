@@ -6,6 +6,8 @@
 #   ./manage.sh help                Show this help
 #   ./manage.sh install [--replace] [what]  Install components (default: all)
 #   ./manage.sh uninstall [what]    Uninstall components (default: all)
+#   ./manage.sh stow                Link dotfiles and system configs
+#   ./manage.sh unstow              Remove those links
 #   ./manage.sh upgrade [programs]  Upgrade managed, unpinned programs
 #   ./manage.sh status  [programs]  Show installed and pinned versions
 #   ./manage.sh pin PROGRAM [tag]   Keep the installed version or install and pin a tag
@@ -14,21 +16,20 @@
 # Components (what):
 #   deps       System packages / brew dependencies
 #   pacco      Package manager pacco (lazy-loaded shell pkg mgr)
-#   stow       GNU stow symlinks (dotfiles + system bins/config)
 #   suckless   Build & install st
 #   programs   GitHub releases of launch, view, clip, undocked, desktop, mwm, lok, s2, and nod (Linux)
-#   all        Every component available on this platform
+#   all        Every component available on this platform, including dotfile links
 #
 # Examples:
 #   ./manage.sh install              # everything
-#   ./manage.sh install stow deps    # only stow + dependencies
+#   ./manage.sh stow                 # link dotfiles
 #   ./manage.sh install suckless     # rebuild suckless tools
-#   ./manage.sh install mwm view     # install selected programs with configs
+#   ./manage.sh install mwm view     # install selected programs with configs (mwm uses undocked)
 #   ./manage.sh install --replace programs  # back up and replace standalone installs
 #   ./manage.sh pin mwm v0.5.0       # install and pin this release
 #   ./manage.sh upgrade              # upgrade all managed, unpinned programs
 #   ./manage.sh uninstall deps       # remove system packages
-#   ./manage.sh uninstall stow       # tear down symlinks
+#   ./manage.sh unstow               # remove dotfile links
 #
 # ────────────────────────────────────────────────────────────
 
@@ -96,20 +97,16 @@ declare -a ALL_PACKAGES=(
 )
 
 run_stow() {
-    local action=$1 app config_home
-    local -a flags=(-D)
-    if [[ $action == install ]]; then
-        flags=(-S)
-    fi
-    stow "${flags[@]}" --target="$HOME" "${ALL_PACKAGES[@]}"
+    local flag=$1 app config_home
+    stow "$flag" --target="$HOME" "${ALL_PACKAGES[@]}"
     config_home=$(xdg_path "${XDG_CONFIG_HOME:-}" "$HOME/.config")
     for app in "${PROGRAMS[@]}"; do
-        stow_program_config "$config_home" "$app" "${flags[@]}"
+        stow_program_config "$config_home" "$app" "$flag"
     done
-    sudo stow "${flags[@]}" --target=/usr/local/bin bin
-    sudo stow "${flags[@]}" --target=/etc/keyd keyd
+    sudo stow "$flag" --target=/usr/local/bin bin
+    sudo stow "$flag" --target=/etc/keyd keyd
     if [[ $OSTYPE == darwin* ]]; then
-        stow "${flags[@]}" --target="$HOME" hammerspoon
+        stow "$flag" --target="$HOME" hammerspoon
     fi
 }
 
@@ -125,59 +122,55 @@ run_suckless() (
 )
 
 # ── Dispatch ──────────────────────────────────────────────────
-do_install() {
-    local replace_programs=${replace_programs:-false}
-    if [[ ${1:-} == --replace ]]; then
+run_components() {
+    local action=$1 replace_programs=${replace_programs:-false}
+    shift
+    if [[ $action == install && ${1:-} == --replace ]]; then
         replace_programs=true
         shift
     fi
-    local what
-    local components=("$@")
+    local what stow_command=stow
+    local -a components=("$@") apps=()
     (( ${#components[@]} == 0 )) && components=(all)
+    [[ $action != uninstall ]] || stow_command=unstow
 
     for what in "${components[@]}"; do
         case "$what" in
-            all)
-                do_install deps pacco stow suckless
-                if [[ $OSTYPE == linux* ]]; then run_programs install programs; fi
-                ;;
-            deps)      run_deps install ;;
-            pacco)     run_pacco install ;;
-            stow|stowed|stow*) run_stow install ;;
-            suckless)  run_suckless install ;;
-            programs)  run_programs install "$what" ;;
+            all|deps|pacco|suckless) ;;
+            stow) program_error "Use ./manage.sh $stow_command." ;;
+            programs) apps+=("$what") ;;
             *)
                 if is_program "$what"; then
-                    run_programs install "$what"
+                    apps+=("$what")
                 else
                     program_error "Unknown component: $what"
                 fi
                 ;;
         esac
     done
-}
-
-do_uninstall() {
-    local what
-    local components=("$@")
-    (( ${#components[@]} == 0 )) && components=(all)
 
     for what in "${components[@]}"; do
         case "$what" in
             all)
-                if [[ $OSTYPE == linux* ]]; then run_programs uninstall programs; fi
-                do_uninstall suckless stow pacco deps
-                ;;
-            deps)      run_deps uninstall ;;
-            pacco)     run_pacco uninstall ;;
-            stow|stowed|stow*) run_stow uninstall ;;
-            suckless)  run_suckless uninstall ;;
-            programs)  run_programs uninstall "$what" ;;
-            *)
-                if is_program "$what"; then
-                    run_programs uninstall "$what"
+                if [[ $action == install ]]; then
+                    run_components install deps pacco
+                    run_stow -S
+                    run_suckless install
+                    if [[ $OSTYPE == linux* ]]; then run_programs install programs; fi
                 else
-                    program_error "Unknown component: $what"
+                    if [[ $OSTYPE == linux* ]]; then run_programs uninstall programs; fi
+                    run_suckless uninstall
+                    run_stow -D
+                    run_components uninstall pacco deps
+                fi
+                ;;
+            deps)      run_deps "$action" ;;
+            pacco)     run_pacco "$action" ;;
+            suckless)  run_suckless "$action" ;;
+            *)
+                if (( ${#apps[@]} > 0 )); then
+                    run_programs "$action" "${apps[@]}"
+                    apps=()
                 fi
                 ;;
         esac
@@ -199,10 +192,18 @@ main() {
             show_help
             ;;
         install|i)
-            do_install "$@"
+            run_components install "$@"
             ;;
         uninstall|remove|rm|u)
-            do_uninstall "$@"
+            run_components uninstall "$@"
+            ;;
+        stow|unstow)
+            [[ $# == 0 ]] || program_error "Usage: ./manage.sh $cmd"
+            if [[ $cmd == stow ]]; then
+                run_stow -S
+            else
+                run_stow -D
+            fi
             ;;
         upgrade|status|pin|unpin)
             run_programs "$cmd" "$@"

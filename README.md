@@ -60,8 +60,9 @@ This is a special html page with a bit of javascript in it. It serves me to spee
 
 # Installation
 
-Run `./manage.sh install stow` to install the dotfile symlinks, or
-`./manage.sh uninstall stow` to remove them.
+Run `./manage.sh stow` to link the dotfiles and system configs, and
+`./manage.sh unstow` to remove those links. The `install all` and `uninstall all`
+commands also apply and remove the links as part of the full setup and teardown.
 
 ### Desktop programs on Linux
 
@@ -70,6 +71,10 @@ Desktop, mwm, lok, s2, and nod. The installers verify the release checksums.
 User-local commands are linked into `~/.local/bin`. Repo configs are stowed under
 `${XDG_CONFIG_HOME:-~/.config}`. Graphical launchers and icons use
 `${XDG_DATA_HOME:-~/.local/share}`.
+
+The repo includes `lok/config.ini`, `nod/config.ini`, and `s2/config.ini` under
+that config directory. These files are read starting with lok v0.2.0, nod v0.3.0,
+and s2 v0.2.0.
 
 ```sh
 ./manage.sh install programs         # Install the desktop programs and their configs
@@ -86,6 +91,13 @@ User-local commands are linked into `~/.local/bin`. Repo configs are stowed unde
 reinstall. `install` keeps the version already installed, and `upgrade`
 selects the latest published release. Restart running programs from your normal
 desktop session when you want them to pick up the installed release.
+
+mwm uses Undocked for its Displays applet. Installing or pinning mwm, or upgrading
+an unpinned mwm, reuses an available Undocked executable or installs Undocked
+first. To manage an existing standalone Undocked install, run
+`./manage.sh install --replace undocked`. To upgrade both managed programs, run
+`./manage.sh upgrade undocked mwm`. Uninstalling mwm leaves Undocked installed.
+Use `./manage.sh uninstall mwm undocked` to remove both.
 
 For existing user-local installs, run `./manage.sh install --replace programs`
 or name only the programs you want to migrate. Existing files at release

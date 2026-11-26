@@ -288,7 +288,7 @@ program_links_present() {
 manage_program() {
     local action=$1 app=$2 requested=${3:-}
     local state=$program_root/$app current= release_dir installed= pinned= tag=
-    local config_home=$program_config data_home=$program_data pin_file
+    local config_home=$program_config data_home=$program_data pin_file stow_output
 
     if [[ $app == lok ]]; then
         installed=$(installed_lok_tag)
@@ -313,10 +313,11 @@ manage_program() {
             return
             ;;
         uninstall)
-            stow_program_config "$config_home" "$app" -D
             if [[ $app == lok && -n $installed ]]; then
                 run_lok_installer uninstall "$installed"
-            elif [[ -n $current ]]; then
+            fi
+            stow_program_config "$config_home" "$app" -D
+            if [[ -n $current ]]; then
                 remove_program_links "$current"
                 rm -- "$state/current"
                 rm -r -- "$current"
@@ -347,12 +348,19 @@ manage_program() {
     esac
 
     [[ -n $tag ]] || tag=$(latest_program_tag "$app")
+    if [[ $app == mwm && ! -x $program_prefix/bin/undocked ]] && ! type -P undocked >/dev/null; then
+        manage_program install undocked
+    fi
     if [[ $app == lok ]]; then
         if [[ $tag == "$installed" ]]; then
             printf '%s %s already installed\n' "$app" "$tag"
         else
+            if ! stow_output=$(stow_program_config "$config_home" "$app" --simulate 2>&1); then
+                program_error "$stow_output"
+            fi
             run_lok_installer "$action" "$tag"
         fi
+        stow_program_config "$config_home" "$app"
     elif [[ $tag == "$installed" && $data_home == "$program_data" ]] && program_links_present "$current"; then
         stow_program_config "$config_home" "$app"
         printf '%s %s already installed\n' "$app" "$tag"
@@ -408,6 +416,24 @@ run_programs() (
         exec {lock_fd}>"$program_root/.lock"
         flock "$lock_fd"
     fi
+
+    if [[ $action == uninstall ]]; then
+        local -a uninstall_order=()
+        local remove_mwm=false remove_undocked=false
+        for app in "${apps[@]}"; do
+            case $app in
+                mwm) remove_mwm=true; continue ;;
+                undocked) remove_undocked=true ;;
+            esac
+            uninstall_order+=("$app")
+        done
+        if [[ $remove_mwm == true ]]; then
+            apps=(mwm "${uninstall_order[@]}")
+        elif [[ $remove_undocked == true && -L $program_root/mwm/current ]]; then
+            program_error "mwm uses undocked. Run ./manage.sh uninstall mwm undocked to remove both."
+        fi
+    fi
+
     for app in "${apps[@]}"; do
         manage_program "$action" "$app" "$requested"
     done
