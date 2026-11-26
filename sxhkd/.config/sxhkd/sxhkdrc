@@ -51,7 +51,7 @@ mod4 + ctrl + shift + q
     launch workflow Session
 
 mod4 + f
-    nemo ~/Downloads &> /dev/null
+    dirlane ~/Downloads &> /dev/null
 
 mod4 + control + w
     desktop next

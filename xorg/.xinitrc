@@ -16,7 +16,11 @@ else
     gsettings set org.blueman.general plugin-list "['!ConnectionNotifier']"
     blueman-applet &
 fi
-picom &
+if command -v picom-mwm >/dev/null 2>&1; then
+    picom-mwm &
+else
+    picom &
+fi
 clip daemon &
 sxhkd &
 
