@@ -8,8 +8,7 @@ It contains configuration for:
 - brew|cask and pacman|yay
 - zsh
 - tmux
-- vim and nvim (I switched to neovim since a couple of years)
-- alacritty
+- Neovim
 - bookmarker
 - git
 - OSX (macOS)
@@ -17,6 +16,10 @@ It contains configuration for:
 - cast (screen casting and recording)
 
 Symlinks are managed by `stow`.
+
+The Vim and i3 configurations and dmenu source live in `archive/`. To stow
+the Vim or i3 config manually, run `stow -d archive -t "$HOME" vim` or
+`stow -d archive -t "$HOME" i3` from the repo root.
 
 ## my prompt
 
@@ -60,11 +63,48 @@ This is a special html page with a bit of javascript in it. It serves me to spee
 Run `./manage.sh install stow` to install the dotfile symlinks, or
 `./manage.sh uninstall stow` to remove them.
 
+### Desktop programs on Linux
+
+`manage.sh` uses the tagged GitHub installers for Launch, View, Clip, Undocked,
+Desktop, mwm, lok, s2, and nod. The installers verify the release checksums.
+User-local commands are linked into `~/.local/bin`. Repo configs are stowed under
+`${XDG_CONFIG_HOME:-~/.config}`. Graphical launchers and icons use
+`${XDG_DATA_HOME:-~/.local/share}`.
+
+```sh
+./manage.sh install programs         # Install the desktop programs and their configs
+./manage.sh install mwm view         # Install individual programs
+./manage.sh status                   # Show managed releases and pins
+./manage.sh pin mwm v0.5.0            # Install and pin this tag
+./manage.sh upgrade                  # Upgrade managed programs, skipping pins
+./manage.sh unpin mwm
+./manage.sh upgrade mwm
+./manage.sh uninstall view           # Remove managed files and config links
+```
+
+`pin mwm` pins the installed version. Pins survive uninstall and apply on
+reinstall. `install` keeps the version already installed, and `upgrade`
+selects the latest published release. Restart running programs from your normal
+desktop session when you want them to pick up the installed release.
+
+For existing user-local installs, run `./manage.sh install --replace programs`
+or name only the programs you want to migrate. Existing files at release
+destinations are backed up under
+`${XDG_STATE_HOME:-~/.local/state}/dotfiles/programs/<program>/backup.*`.
+If Stow reports a config conflict, move your local config aside or merge it into
+the repo before retrying. The mwm Stow package is `mwm`.
+
+Lok uses its upstream installer with `sudo` to install the setuid locker and
+PAM helper under `/usr/local`. Its installer preserves the PAM policy at
+`/etc/pam.d/lok-fingerprint`, including on uninstall.
+
+### Cast
+
 Cast's configuration is managed in `cast/.config/cast/cast.conf` and linked to
 `~/.config/cast/cast.conf`. To install or remove only this package, run `stow cast`
 or `stow -D cast` from this directory.
 
-`dmcast` (in the `bin` Stow package) opens cascading dmenu controls for Cast.
+`dmcast` (in the `bin` Stow package) opens cascading Cast controls in Launch.
 Choose `blurred` or `solid pause` to enter a title and subtitle and activate that
 live-screen style. Text suggestions are remembered per style: Enter accepts,
 Tab edits, `Clear text` removes, and Escape cancels before applying changes.

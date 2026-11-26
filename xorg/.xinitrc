@@ -64,7 +64,6 @@ done
 if command -v undocked >/dev/null 2>&1; then
     undocked daemon &
 fi
-# wallpaper-set "#eeeeee" black ~/.config/i3/wallpaper.txt /tmp/wall.png &
 
 (
     # Wait a moment for dwm/dbus to initialize

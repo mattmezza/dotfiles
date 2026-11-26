@@ -1,2 +1,0 @@
-# Dedicated fingerprint-only authentication. Do not include system-auth.
-auth required pam_fprintd.so max-tries=3 timeout=30

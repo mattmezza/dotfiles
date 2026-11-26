@@ -1,5 +1,4 @@
 acpi
-alacritty
 alsa-utils
 arandr
 atd
@@ -24,15 +23,12 @@ cups
 cups-pdf
 dex
 direnv
-dmenu
 docker
 docker-compose
-dunst
 efibootmgr
 fakeroot
 fastfetch
 feh
-flameshot
 fprintd
 fwupd
 fzf
@@ -46,10 +42,7 @@ gstreamer
 hdparm
 helm
 htop
-i3-wm
-i3blocks
 i3lock
-i3status
 imagemagick
 intel-ucode
 iw

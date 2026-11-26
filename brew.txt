@@ -1,7 +1,6 @@
 abseil
 ack
 adoptopenjdk
-alacritty
 aom
 apr
 apr-util
@@ -242,7 +241,6 @@ unixodbc
 utf8cpp
 utf8proc
 vde
-vim
 vlc
 vtk
 watch

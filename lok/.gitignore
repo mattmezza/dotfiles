@@ -1,6 +1,0 @@
-lok
-*.o
-config.h
-test/shim.so
-lok-*.tar.gz
-.tmux-session

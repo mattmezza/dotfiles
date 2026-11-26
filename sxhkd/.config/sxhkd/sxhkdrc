@@ -68,9 +68,6 @@ mod4 + t
 mod4 + Return
 	st
 
-mod4 + p
-	dmenu_run
-
 # WM control
 # --- focus ---
 mod4 + j
