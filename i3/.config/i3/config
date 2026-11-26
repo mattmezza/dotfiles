@@ -2,7 +2,7 @@ set $mod Mod4
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is specified in the bar {}
-font pango:Fira Code Semibold 11
+font pango:Geist Semibold 11
 
 set $refresh_i3status killall -SIGUSR1 i3blocks
 bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5% && $refresh_i3status
@@ -193,7 +193,7 @@ bar {
 
 # floating
 for_window [class="Pavucontrol"] floating enable
-for_window [class="Arandr"] floating enable
+for_window [class="^Undocked$"] floating enable
 
 # default workspaces
 assign [class="chromium-personal"] $ws0
@@ -213,8 +213,8 @@ bindsym $mod+c exec rofi -show calc -modi calc -no-show-match -no-sort
 exec --no-startup-id xbindkeys -f ~/.xbindkeysrc
 
 # p is apparently the monitor key (F8) on my laptop
-bindsym $mod+p exec rofi -modi "display:rofi-display-profiles" -show 'display'
-bindsym $mod+Control+p exec --no-startup-id arandr
+bindsym $mod+p exec --no-startup-id undocked launch
+bindsym $mod+Control+p exec --no-startup-id undocked
 bindsym $mod+Shift+p exec --no-startup-id xrandr --auto
 
 # Suspend
@@ -236,4 +236,4 @@ exec_always --no-startup-id setxkbmap -layout us -variant altgr-intl -option "ca
 
 exec_always --no-startup-id wallpaper-set "#222222" black ~/.config/i3/wallpaper.txt ~/.config/i3/wallpaper.png
 exec_always --no-startup-id picom --config ~/.config/i3/picom.conf
-exec_always --no-startup-id x-on-resize -sa
+exec --no-startup-id undocked daemon

@@ -1,7 +1,21 @@
 #!/bin/env bash
 
-img=$(find $(readlink -f ~/.config/wallpapers) -maxdepth 1 -type f \( -name "*.jpg" -o -name "*.png" -o -name "*.jpeg" -o -name "*.webp" \) | shuf -n 1)
-feh --bg-fill $img --bg-fill $img
+# Keep the wallpaper hotkey on the same session state as Desktop.
+if command -v desktop >/dev/null 2>&1; then
+    desktop next || exit $?
+    img=$(desktop status) || exit $?
+    case "${img,,}" in
+        *.jpg|*.jpeg|*.png|*.webp) ;;
+        *) exit 0 ;;
+    esac
+else
+    IFS= read -r -d '' img < <(
+        find -L "${XDG_CONFIG_HOME:-$HOME/.config}/wallpapers" -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+            -print0 | shuf -z -n 1
+    ) || exit 1
+    feh --bg-fill "$img" --bg-fill "$img" || exit $?
+fi
 # --check-contrast: lift any palette colour that is too dark to read on the
 # generated background (esp. for dark/low-contrast wallpapers). NOTE: wallust
 # 3.5.2 only honours this as a CLI flag, not from wallust.toml.

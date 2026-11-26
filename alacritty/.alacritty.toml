@@ -71,7 +71,7 @@ style = "Bold Italic"
 style = "Italic"
 
 [font.normal]
-family = "Fira Code"
+family = "GeistMono Nerd Font Mono"
 style = "Regular"
 
 [[keyboard.bindings]]

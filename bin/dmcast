@@ -15,7 +15,7 @@ trap report_error ERR
 menu() {
     local prompt=$1
     shift
-    printf '%s\n' "$@" | dmenu -i -l 10 -p "$prompt"
+    printf '%s\n' "$@" | launch pick -l 10 -p "$prompt"
 }
 
 text_entry() {
@@ -72,7 +72,7 @@ start_daemon() {
 show_info() {
     local output
     output=$(cast "$@")
-    printf '%s\n' "$output" | dmenu -i -l 20 -p "Cast $*" >/dev/null || return 0
+    printf '%s\n' "$output" | launch pick --require-match -l 20 -p "Cast $*" >/dev/null || return 0
 }
 
 choose_camera() {

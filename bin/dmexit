@@ -1,14 +1,13 @@
-#!/bin/env bash
-while [ "$select" != "lock" -a "$select" != "exit" -a "$select" != "suspend" -a "$select" != "hibernate" -a "$select" != "sth (suspend-then-hibernate)" -a "$select" != "shutdown" -a "$select" != "reboot" ]; do
-    select=$(echo -e 'sth (suspend-then-hibernate)\nhibernate\nsuspend\nlock\nexit\nshutdown\nreboot' | dmenu -i -p "What do you want to do?")
-    [ -z "$select" ] && exit 0
-done
-[ "$select" = "exit" ] && pkill dwm
-[ "$select" = "lock" ] && lok -t "$(hostnamectl hostname) is locked" -s "$(whoami), type your password"
-[ "$select" = "suspend" ] && systemctl suspend
-[ "$select" = "hibernate" ] && systemctl hibernate
-[ "$select" = "sth (suspend-then-hibernate)" ] && systemctl suspend-then-hibernate
-[ "$select" = "shutdown" ] && dmsudo systemctl poweroff
-[ "$select" = "reboot" ] && dmsudo systemctl reboot
-exit 0
+#!/usr/bin/env bash
 
+choice=$(printf '%s\n' 'sth (suspend-then-hibernate)' hibernate suspend lock exit shutdown reboot |
+    launch pick --require-match -p 'What do you want to do?' "$@") || exit 0
+
+case $choice in
+    lock) lok -t "$(hostnamectl hostname) is locked" -s "$(whoami), type your password" ;;
+    exit) mwmc quit ;;
+    suspend|hibernate) systemctl "$choice" ;;
+    'sth (suspend-then-hibernate)') systemctl suspend-then-hibernate ;;
+    shutdown) dmsudo systemctl poweroff ;;
+    reboot) dmsudo systemctl reboot ;;
+esac

@@ -1,5 +1,11 @@
+mod4 + @space
+    launch
+
+mod4 + v
+    launch workflow Clip
+
 mod4 + b
-    dmbrowser
+    launch workflow Browser
 
 mod4 + c
     calc
@@ -31,10 +37,10 @@ button9
     xdotool key alt+Right
 
 Print
-    maim -s --noopengl | s2 -D ~/screenshots -i - &> /dev/null
+    maim -s --noopengl | s2 --modal -D ~/screenshots -i - &> /dev/null
 
 mod4 + shift + control + 4
-    maim -s --noopengl | s2 -D ~/screenshots -i - &> /dev/null
+    maim -s --noopengl | s2 --modal -D ~/screenshots -i - &> /dev/null
 
 mod4 + shift + q
 #   lok
@@ -42,7 +48,7 @@ mod4 + shift + q
     lok & systemctl suspend-then-hibernate
 
 mod4 + ctrl + shift + q
-    dmexit
+    launch workflow Session
 
 mod4 + f
     nemo ~/Downloads &> /dev/null
@@ -54,7 +60,7 @@ mod4 + shift + b
     st -t "btop" btop
 
 mod4 + e
-    BEMOJI_PICKER_CMD="dmenu" bemoji --noline
+    launch emoji
 
 mod4 + t
     st -t "termfloat" -g 85x25+550+300
@@ -180,7 +186,7 @@ mod4 + alt + l
     cast layout next
 
 mod4 + alt + shift + l
-    dmcast layout
+    launch workflow Cast layout
 
 # --- overlays (B = mouse buttons; K = keystrokes) ---
 mod4 + alt + b
@@ -202,4 +208,7 @@ mod4 + alt + shift + space
 
 # --- cascading controls, including pause/blur title and subtitle ---
 mod4 + alt + t
-    dmcast
+    launch workflow Cast
+
+super + Escape
+    pkill -USR1 -x sxhkd && notify-send "sxhkd" "Config reloaded"

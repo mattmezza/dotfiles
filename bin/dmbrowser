@@ -1,3 +1,6 @@
-#!/bin/env bash
+#!/usr/bin/env bash
 
-select-browser | dmenu -l $(select-browser | wc -l) "$@" | xargs -n1 select-browser
+profiles=$(select-browser) || exit 1
+[[ -n $profiles ]] || exit 0
+choice=$(printf '%s\n' "$profiles" | launch pick --require-match -p 'Browser profile' "$@") || exit 0
+exec select-browser "$choice"

@@ -82,7 +82,7 @@ run_pacco() {
 declare -a ALL_PACKAGES=(
     alacritty bookmarker cast dunst flameshot fonts git gnupg hop i3
     mwm-config nvim picom pipewire portals screenkey screenlayout spl sxhkd tmux
-    wallpapers wallust wireplumber xorg zsh
+    undocked view wallpapers wallust wireplumber xorg zsh
 )
 
 stow_all() {

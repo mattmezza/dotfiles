@@ -81,3 +81,19 @@ Dynamic Wallpapers: Some desktop environments or third-party tools allow for dyn
 Personal Preference: Ultimately, the "most beautiful" wallpaper is subjective. Pick something that resonates with you and makes you happy to look at your desktop.
 
 Happy ricing!
+
+### Nordic photographs
+
+These wallpaper adaptations were cropped and resized to 2560×1080.
+
+- `reine-fjord.jpg` — [Reine 1 by Nanosmile](https://commons.wikimedia.org/wiki/File:Reine_1.jpg), [CC BY 2.0 Germany](https://creativecommons.org/licenses/by/2.0/de/deed.en).
+- `skogafoss.jpg` — [Skógafoss Panorama by JavierOlivares, as credited on Commons](https://commons.wikimedia.org/wiki/File:Sk%C3%B3gafoss_Panorama.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- `lofoten-aurora.jpg` — [Aurora Borealis over Reine by Christoph Strässler](https://commons.wikimedia.org/wiki/File:Aurora_Borealis_%28Northern_Light%29_over_Reine%2C_Lofoten%2C_Norway1.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+
+### Mediterranean photographs
+
+These wallpaper adaptations were cropped and resized to 2560×1080.
+
+- `manarola-sunset.jpg` — [Manarola Sunset by Salvatore Gerace](https://commons.wikimedia.org/wiki/File:Manarola_%2851334381296%29.jpg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `calanque-en-vau.jpg` — [Calanque d’En-Vau by Bastien Guigue](https://commons.wikimedia.org/wiki/File:Vue_de_la_calanque_d%27En-Vau.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- `balos-lagoon.jpg` — [Balos Lagoon by dronepicr](https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Balos_Lagoon_on_Crete%2C_Greece.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).

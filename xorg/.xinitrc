@@ -1,5 +1,5 @@
 #!/bin/env sh
-export PATH="/home/matteo/dotfiles/bin:$PATH"
+export PATH="/home/matteo/dotfiles/bin:$HOME/.local/bin:$PATH"
 
 WM="mwm"
 
@@ -10,17 +10,22 @@ if command -v mwm-tray >/dev/null 2>&1; then
     mwm-tray wifi &
     mwm-tray bluetooth &
     mwm-tray notifications &
+    mwm-tray displays &
 else
     nm-applet &
     gsettings set org.blueman.general plugin-list "['!ConnectionNotifier']"
     blueman-applet &
 fi
 picom &
-clipmenud &
+clip daemon &
 sxhkd &
 
 # 1. Lock screen listener
-xss-lock --transfer-sleep-lock -- lok &
+if command -v desktop >/dev/null 2>&1; then
+    xss-lock --transfer-sleep-lock -- desktop inhibit -- lok &
+else
+    xss-lock --transfer-sleep-lock -- lok &
+fi
 
 # 2. Dynamic Power Management Loop
 (
@@ -56,7 +61,9 @@ while true; do
 done
 ) &
 
-x-on-resize -sc 'autorandr --change' & # automatically change display config on connect/disconnect
+if command -v undocked >/dev/null 2>&1; then
+    undocked daemon &
+fi
 # wallpaper-set "#eeeeee" black ~/.config/i3/wallpaper.txt /tmp/wall.png &
 
 (
@@ -67,7 +74,10 @@ x-on-resize -sc 'autorandr --change' & # automatically change display config on 
     systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk
 ) &
 #exec dbus-run-session dwm
-# set wallpaper + generate wallust colors + merge into xrdb BEFORE the WM
-# (and any terminals) start, so st reads correct colors at launch
-wallpaper-set-img
+# Apply the wallpaper and generate Wallust colors before mwm starts.
+if command -v desktop >/dev/null 2>&1; then
+    desktop login
+else
+    wallpaper-set-img
+fi
 exec dbus-run-session mwm

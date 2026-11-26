@@ -1,50 +1,43 @@
-#!/bin/env bash
+#!/usr/bin/env bash
+set -o pipefail
 
-# Pre-defined directory for screenshots
-SCREENSHOT_DIR="$HOME/screenshots"
+CHOICE=$(printf '%s\n' 'rect to clip' 'rect to file' 'win to clip' 'win to file' \
+    'full to clip' 'full to file' 'all to file' |
+    launch pick --require-match -p 'Screenshot' "$@") || exit 0
 
-# Create the directory if it doesn't exist
-mkdir -p "$SCREENSHOT_DIR"
-
-# Get current Unix epoch time
-EPOCH_TIME=$(date +%s)
-
-# Screenshot filename
-FILENAME="${SCREENSHOT_DIR}/${EPOCH_TIME}.png"
-
-# dmenu options
-OPTIONS="rect to clip\nrect to file\nwin to clip\nwin to file\nfull to clip\nfull to file\nall to file"
-
-# Use dmenu to select an option
-CHOICE=$(echo -e "$OPTIONS" | dmenu -p "Screenshot:")
+if [[ $CHOICE == *' to file' ]]; then
+    SCREENSHOT_DIR="$HOME/screenshots"
+    mkdir -p "$SCREENSHOT_DIR" || exit
+    FILENAME="$SCREENSHOT_DIR/$(date +%s).png"
+fi
 
 case "$CHOICE" in
     "rect to clip")
-        maim -s | xclip -selection clipboard -t image/png
+        maim -s | xclip -selection clipboard -t image/png || exit
         notify-send "Screenshot" "Rectangular selection copied to clipboard."
         ;;
     "rect to file")
-        maim -s "$FILENAME"
+        maim -s "$FILENAME" || exit
         notify-send "Screenshot" "Rectangular selection saved to $FILENAME."
         ;;
     "win to clip")
-        maim -i "$(xdotool getactivewindow)" | xclip -selection clipboard -t image/png
+        maim -i "$(xdotool getactivewindow)" | xclip -selection clipboard -t image/png || exit
         notify-send "Screenshot" "Window selection copied to clipboard."
         ;;
     "win to file")
-        maim -i "$(xdotool getactivewindow)" "$FILENAME"
+        maim -i "$(xdotool getactivewindow)" "$FILENAME" || exit
         notify-send "Screenshot" "Window selection saved to $FILENAME."
         ;;
     "full to clip")
-        maim | xclip -selection clipboard -t image/png
+        maim | xclip -selection clipboard -t image/png || exit
         notify-send "Screenshot" "Full screen copied to clipboard."
         ;;
     "full to file")
-        maim "$FILENAME"
+        maim "$FILENAME" || exit
         notify-send "Screenshot" "Full screen saved to $FILENAME."
         ;;
     "all to file")
-        maim -a "$FILENAME"
+        maim -a "$FILENAME" || exit
         notify-send "Screenshot" "All monitors saved to $FILENAME."
         ;;
     *)

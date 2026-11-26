@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+stdbuf -oL xev -root -1 -event randr | while IFS= read -r event; do
+    case "$event" in
+        RRScreenChangeNotify*|*XRRCrtcChangeNotifyEvent*|*XRROutputChangeNotifyEvent*)
+            # A layout change can generate several events. Wait for the burst to finish.
+            while IFS= read -r -t 0.5 event; do
+                :
+            done
+
+            if [ -r "$HOME/.fehbg" ]; then
+                sh "$HOME/.fehbg" </dev/null
+            fi
+            ;;
+    esac
+done
