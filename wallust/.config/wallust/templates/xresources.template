@@ -1,58 +1,87 @@
-*.foreground: {{foreground}}
-*.background: {{background}}
-*.cursorColor: {{cursor}}
-*.color0: {{color0}}
-*.color1: {{color1}}
-*.color2: {{color2}}
-*.color3: {{color3}}
-*.color4: {{color4}}
-*.color5: {{color5}}
-*.color6: {{color6}}
-*.color7: {{color7}}
-*.color8: {{color8}}
-*.color9: {{color9}}
-*.color10: {{color10}}
-*.color11: {{color11}}
-*.color12: {{color12}}
-*.color13: {{color13}}
-*.color14: {{color14}}
-*.color15: {{color15}}
+{# Wallust checks its base palette. Check again against the actual UI surfaces. #}
+{% macro linear(value) -%}
+    {%- set channel = (value | int) / 255 -%}
+    {{- channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 -}}
+{%- endmacro %}
+{% macro luminance(color) -%}
+    {{- 0.2126 * (linear(color | red) | float)
+      + 0.7152 * (linear(color | green) | float)
+      + 0.0722 * (linear(color | blue) | float) -}}
+{%- endmacro %}
+{% macro readable_on(bg, fg, ratio) -%}
+    {%- set minimum = ((luminance(bg) | float) + 0.05) * ratio - 0.05 -%}
+    {%- set best = namespace(color="#FFFFFF", found=false) -%}
+    {%- for step in range(20) -%}
+        {%- if not best.found -%}
+            {%- set candidate = fg if step == 0 else fg | lighten(step / 20) -%}
+            {%- if (luminance(candidate) | float) >= minimum -%}
+                {%- set best.color = candidate -%}
+                {%- set best.found = true -%}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {{- best.color -}}
+{%- endmacro %}
 
-! ---- mwm (matteos window manager) ----
-mwm.normfg:     {{foreground}}
-mwm.normbg:     {{background}}
-mwm.normborder: {{color8}}
+{# Tint quiet surfaces and soften the brightest wallpaper hues for text. #}
+{% set base = background | blend("#202027") -%}
+{% set text = readable_on(base, foreground | blend("#F4F3F4"), 10) -%}
+{% set panel = base | blend(text) | blend(base) | blend(base) -%}
+{% set muted = readable_on(panel, text | blend(panel), 5.3) -%}
+{% set border = readable_on(panel, muted | blend(panel) | blend(panel), 1.65) -%}
+{% set accent = readable_on(panel, color14, 5.5) -%}
+{% set danger = "#F58C9A" -%}
+{% set warning = "#EBC480" -%}
+{% set success = "#8ED7A6" -%}
 
-! selected tag highlight + focused window border (your accent colour)
-mwm.selfg:      {{background}}
-mwm.selbg:      {{color4}}
-mwm.selborder:  {{color4}}
-! urgent tag
-mwm.urgfg:      {{background}}
-mwm.urgbg:      {{color1}}
-mwm.urgborder:  {{color1}}
-! center title pill
-mwm.titlefg:    {{foreground}}
-mwm.titlebg:    {{background}}
-! right status pill
-mwm.statusfg:   {{foreground}}
-mwm.statusbg:   {{background}}
-! bar background strip (raise mwm.barbgalpha in config/Xresources for a solid bar)
-mwm.barbg:      {{background}}
+! Terminal palette
+*.foreground: {{ text }}
+*.background: {{ base }}
+*.cursorColor: {{ accent }}
+*.color0: {{ color0 | blend(panel) }}
+{% for tone in [color1, color2, color3, color4, color5, color6] -%}
+*.color{{ loop.index }}: {{ readable_on(base, tone, 4.5) }}
+{% endfor -%}
+*.color7: {{ readable_on(base, text | blend(muted), 7) }}
+*.color8: {{ muted }}
+{% for tone in [color9, color10, color11, color12, color13, color14] -%}
+*.color{{ loop.index + 8 }}: {{ readable_on(base, tone, 6) }}
+{% endfor -%}
+*.color15: {{ text }}
 
-! ---- nod (notification daemon) ----
-nod.font:              sans-serif:size=12
-!nod.background.low:    {{background}}
-!nod.background.normal: {{background}}
-!nod.background.critical: {{color1}}
+! Window manager and status bar
+mwm.normfg: {{ text }}
+mwm.normbg: {{ base }}
+mwm.normborder: {{ border }}
+mwm.selfg: {{ base }}
+mwm.selbg: {{ accent }}
+mwm.selborder: {{ accent }}
+mwm.urgfg: {{ base }}
+mwm.urgbg: {{ danger }}
+mwm.urgborder: {{ danger }}
+mwm.titlefg: {{ text }}
+mwm.titlebg: {{ base }}
+mwm.statusfg: {{ text }}
+mwm.statusbg: {{ base }}
+mwm.barbg: {{ base }}
+mwm.systemwarn: {{ warning }}
+mwm.systemdanger: {{ danger }}
+mwm.traysuccess: {{ success }}
 
-!nod.foreground.low:    {{color8}}
-!nod.foreground.normal: {{foreground}}
-!nod.foreground.critical: {{background}}
+! Desktop, View and Undocked share the window manager palette.
+{% for app in ["desktop", "undocked", "view"] -%}
+{{ app }}.muted: {{ muted }}
+{{ app }}.border: {{ border }}
+{{ app }}.accent: {{ accent }}
+{% endfor -%}
+desktop.panel: {{ panel }}
+undocked.panel: {{ panel }}
+undocked.warning: {{ warning }}
+view.surface: {{ panel }}
 
-!nod.border.low:        {{color8}}
-!nod.border.normal:     {{color4}}
-!nod.border.critical:   {{color1}}
-
-! always prefer red-ish color for critical accent
-nod.accent.critical: {{color9}}
+! Notifications
+nod.font: sans-serif:size=12
+nod.accent.low: {{ muted }}
+nod.accent.normal: {{ accent }}
+nod.accent.critical: {{ danger }}
+nod.muted: {{ muted }}
