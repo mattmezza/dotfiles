@@ -1,5 +1,6 @@
 # Sourced by manage.sh. Each release is installed into a private directory.
-PROGRAMS=(launch view clip undocked desktop mwm lok s2 nod)
+PROGRAMS=(launch view clip undocked desktop nod mwm lok s2 pinpass)
+MWM_DEPENDENCIES=(undocked nod)
 
 is_program() {
     local app
@@ -121,6 +122,7 @@ stage_program() {
             mwm)      MWM_BIN_DIR="$PREFIX/bin" sh "$stage/install.sh" "$tag" ;;
             s2)       S2_INSTALL_DIR="$PREFIX/bin" sh "$stage/install.sh" install "$tag" ;;
             nod)      NOD_PREFIX="$stage/nod" sh "$stage/install.sh" install "$tag" ;;
+            pinpass)  sh "$stage/install.sh" --version "$tag" --prefix "$PREFIX" ;;
         esac
     ) > "$stage/installer.log" 2>&1; then
         cat "$stage/installer.log" >&2
@@ -288,7 +290,7 @@ program_links_present() {
 manage_program() {
     local action=$1 app=$2 requested=${3:-}
     local state=$program_root/$app current= release_dir installed= pinned= tag=
-    local config_home=$program_config data_home=$program_data pin_file stow_output
+    local config_home=$program_config data_home=$program_data dependency pin_file stow_output
 
     if [[ $app == lok ]]; then
         installed=$(installed_lok_tag)
@@ -348,8 +350,12 @@ manage_program() {
     esac
 
     [[ -n $tag ]] || tag=$(latest_program_tag "$app")
-    if [[ $app == mwm && ! -x $program_prefix/bin/undocked ]] && ! type -P undocked >/dev/null; then
-        manage_program install undocked
+    if [[ $app == mwm ]]; then
+        for dependency in "${MWM_DEPENDENCIES[@]}"; do
+            if [[ ! -x $program_prefix/bin/$dependency ]] && ! type -P "$dependency" >/dev/null; then
+                manage_program install "$dependency"
+            fi
+        done
     fi
     if [[ $app == lok ]]; then
         if [[ $tag == "$installed" ]]; then
@@ -380,7 +386,7 @@ manage_program() {
 run_programs() (
     local action=$1
     shift
-    local program_prefix=$HOME/.local program_config program_data program_root lock_fd app requested=
+    local program_prefix=$HOME/.local program_config program_data program_root lock_fd app dependency requested=
     local -a apps=()
     program_config=$(xdg_path "${XDG_CONFIG_HOME:-}" "$HOME/.config")
     program_data=$(xdg_path "${XDG_DATA_HOME:-}" "$program_prefix/share")
@@ -419,18 +425,20 @@ run_programs() (
 
     if [[ $action == uninstall ]]; then
         local -a uninstall_order=()
-        local remove_mwm=false remove_undocked=false
+        local -A removing=()
         for app in "${apps[@]}"; do
-            case $app in
-                mwm) remove_mwm=true; continue ;;
-                undocked) remove_undocked=true ;;
-            esac
+            removing[$app]=1
+            [[ $app != mwm ]] || continue
             uninstall_order+=("$app")
         done
-        if [[ $remove_mwm == true ]]; then
+        if [[ -n ${removing[mwm]:-} ]]; then
             apps=(mwm "${uninstall_order[@]}")
-        elif [[ $remove_undocked == true && -L $program_root/mwm/current ]]; then
-            program_error "mwm uses undocked. Run ./manage.sh uninstall mwm undocked to remove both."
+        elif [[ -L $program_root/mwm/current ]]; then
+            for dependency in "${MWM_DEPENDENCIES[@]}"; do
+                if [[ -n ${removing[$dependency]:-} ]]; then
+                    program_error "mwm uses $dependency. Run ./manage.sh uninstall mwm $dependency to remove both."
+                fi
+            done
         fi
     fi
 

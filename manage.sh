@@ -17,14 +17,14 @@
 #   deps       System packages / brew dependencies
 #   pacco      Package manager pacco (lazy-loaded shell pkg mgr)
 #   suckless   Build & install st
-#   programs   GitHub releases of launch, view, clip, undocked, desktop, mwm, lok, s2, and nod (Linux)
+#   programs   GitHub releases of launch, view, clip, undocked, desktop, nod, mwm, lok, s2, and pinpass (Linux)
 #   all        Every component available on this platform, including dotfile links
 #
 # Examples:
 #   ./manage.sh install              # everything
 #   ./manage.sh stow                 # link dotfiles
 #   ./manage.sh install suckless     # rebuild suckless tools
-#   ./manage.sh install mwm view     # install selected programs with configs (mwm uses undocked)
+#   ./manage.sh install mwm view     # install selected programs with configs (mwm uses nod and undocked)
 #   ./manage.sh install --replace programs  # back up and replace standalone installs
 #   ./manage.sh pin mwm v0.5.0       # install and pin this release
 #   ./manage.sh upgrade              # upgrade all managed, unpinned programs

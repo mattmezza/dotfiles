@@ -67,14 +67,14 @@ commands also apply and remove the links as part of the full setup and teardown.
 ### Desktop programs on Linux
 
 `manage.sh` uses the tagged GitHub installers for Launch, View, Clip, Undocked,
-Desktop, mwm, lok, s2, and nod. The installers verify the release checksums.
+Desktop, Nod, mwm, lok, s2, and Pinpass. The installers verify the release checksums.
 User-local commands are linked into `~/.local/bin`. Repo configs are stowed under
 `${XDG_CONFIG_HOME:-~/.config}`. Graphical launchers and icons use
 `${XDG_DATA_HOME:-~/.local/share}`.
 
 The repo includes `lok/config.ini`, `nod/config.ini`, and `s2/config.ini` under
 that config directory. These files are read starting with lok v0.2.0, nod v0.3.0,
-and s2 v0.2.0.
+and s2 v0.2.0. Pinpass uses `pinpass/config.ini` under the same directory.
 
 ```sh
 ./manage.sh install programs         # Install the desktop programs and their configs
@@ -92,12 +92,15 @@ reinstall. `install` keeps the version already installed, and `upgrade`
 selects the latest published release. Restart running programs from your normal
 desktop session when you want them to pick up the installed release.
 
-mwm uses Undocked for its Displays applet. Installing or pinning mwm, or upgrading
-an unpinned mwm, reuses an available Undocked executable or installs Undocked
-first. To manage an existing standalone Undocked install, run
-`./manage.sh install --replace undocked`. To upgrade both managed programs, run
-`./manage.sh upgrade undocked mwm`. Uninstalling mwm leaves Undocked installed.
-Use `./manage.sh uninstall mwm undocked` to remove both.
+mwm uses Nod for its Notifications applet and Undocked for its Displays applet.
+Installing or pinning mwm, or upgrading an unpinned mwm, reuses available
+executables and installs either helper if missing. To upgrade all three managed
+programs, run `./manage.sh upgrade nod undocked mwm`.
+Uninstalling mwm leaves both helpers installed. Use
+`./manage.sh uninstall mwm nod undocked` to remove all three.
+
+NetworkManager and BlueZ are in the Arch package list. For requirements by
+applet, see the [mwm runtime dependency table](https://github.com/mattmezza/mwm#runtime-dependencies).
 
 For existing user-local installs, run `./manage.sh install --replace programs`
 or name only the programs you want to migrate. Existing files at release
