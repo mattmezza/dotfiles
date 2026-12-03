@@ -1,5 +1,11 @@
 #!/bin/env sh
 export PATH="/home/matteo/dotfiles/bin:$HOME/.local/bin:$PATH"
+export GTK_USE_PORTAL=1
+export GDK_DEBUG="${GDK_DEBUG:+$GDK_DEBUG,}portals"
+
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+fi
 
 WM="mwm"
 
@@ -72,7 +78,7 @@ fi
 (
     # Wait a moment for dwm/dbus to initialize
     sleep 1
-    dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP=dwm
+    dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP=dwm GTK_USE_PORTAL GDK_DEBUG
     systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
     systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk
 ) &
@@ -83,4 +89,7 @@ if command -v desktop >/dev/null 2>&1; then
 else
     wallpaper-set-img
 fi
-exec dbus-run-session mwm
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    exec "$WM"
+fi
+exec dbus-run-session "$WM"

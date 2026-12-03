@@ -14,16 +14,15 @@
 #   ./manage.sh unpin PROGRAM       Allow future upgrades
 #
 # Components (what):
-#   deps       System packages / brew dependencies
+#   deps       Arch Linux system and AUR packages
 #   pacco      Package manager pacco (lazy-loaded shell pkg mgr)
-#   suckless   Build & install st
-#   programs   GitHub releases of launch, view, clip, undocked, desktop, nod, mwm, lok, s2, and pinpass (Linux)
-#   all        Every component available on this platform, including dotfile links
+#   programs   GitHub releases of launch, view, clip, undocked, desktop, nod, mwm, lok, s2, pinpass, and st
+#   all        Every component, including dotfile links
 #
 # Examples:
 #   ./manage.sh install              # everything
 #   ./manage.sh stow                 # link dotfiles
-#   ./manage.sh install suckless     # rebuild suckless tools
+#   ./manage.sh install st           # install the released terminal and terminfo
 #   ./manage.sh install mwm view     # install selected programs with configs (mwm uses nod and undocked)
 #   ./manage.sh install --replace programs  # back up and replace standalone installs
 #   ./manage.sh pin mwm v0.5.0       # install and pin this release
@@ -49,28 +48,9 @@ deps_linux_install() {
     yay -Sy "$(cat .arch-aur)"
 }
 
-deps_macos_install() {
-    echo "Installing brew packages..."
-    xargs brew install < brew.txt
-}
-
 deps_linux_uninstall() {
     sudo pacman --noconfirm -Rns "$(cat .arch-pacman)"
     yay --noconfirm -Rns "$(cat .arch-aur)"
-}
-
-deps_macos_uninstall() {
-    echo "Uninstalling brew packages..."
-    xargs brew uninstall < brew.txt
-}
-
-run_deps() {
-    local action=$1
-    if [[ $OSTYPE == darwin* ]]; then
-        "deps_macos_${action}"
-    else
-        "deps_linux_${action}"
-    fi
 }
 
 # ── pacco ─────────────────────────────────────────────────────
@@ -100,26 +80,12 @@ run_stow() {
     local flag=$1 app config_home
     stow "$flag" --target="$HOME" "${ALL_PACKAGES[@]}"
     config_home=$(xdg_path "${XDG_CONFIG_HOME:-}" "$HOME/.config")
-    for app in "${PROGRAMS[@]}"; do
+    for app in "${PROGRAMS[@]}" sound; do
         stow_program_config "$config_home" "$app" "$flag"
     done
     sudo stow "$flag" --target=/usr/local/bin bin
     sudo stow "$flag" --target=/etc/keyd keyd
-    if [[ $OSTYPE == darwin* ]]; then
-        stow "$flag" --target="$HOME" hammerspoon
-    fi
 }
-
-# ── Suckless ──────────────────────────────────────────────────
-run_suckless() (
-    local action=$1   # install | uninstall
-    cd st
-    if [[ $action == install ]]; then
-        rm -f config.h
-        sudo make clean
-    fi
-    sudo make "$action"
-)
 
 # ── Dispatch ──────────────────────────────────────────────────
 run_components() {
@@ -136,8 +102,9 @@ run_components() {
 
     for what in "${components[@]}"; do
         case "$what" in
-            all|deps|pacco|suckless) ;;
+            all|deps|pacco) ;;
             stow) program_error "Use ./manage.sh $stow_command." ;;
+            suckless) apps+=(st) ;;
             programs) apps+=("$what") ;;
             *)
                 if is_program "$what"; then
@@ -155,18 +122,15 @@ run_components() {
                 if [[ $action == install ]]; then
                     run_components install deps pacco
                     run_stow -S
-                    run_suckless install
-                    if [[ $OSTYPE == linux* ]]; then run_programs install programs; fi
+                    run_programs install programs
                 else
-                    if [[ $OSTYPE == linux* ]]; then run_programs uninstall programs; fi
-                    run_suckless uninstall
+                    run_programs uninstall programs
                     run_stow -D
                     run_components uninstall pacco deps
                 fi
                 ;;
-            deps)      run_deps "$action" ;;
+            deps)      "deps_linux_$action" ;;
             pacco)     run_pacco "$action" ;;
-            suckless)  run_suckless "$action" ;;
             *)
                 if (( ${#apps[@]} > 0 )); then
                     run_programs "$action" "${apps[@]}"

@@ -8,10 +8,7 @@ mod4 + b
     launch workflow Browser
 
 mod4 + c
-    calc
-
-mod4 + shift + c
-    calc calcfloat
+    launch calc
 
 XF86AudioMute
     vol mute
@@ -145,6 +142,9 @@ mod4 + ctrl + 0
 # Number the remaining segments in their configured order.
 mod4 + ctrl + {1-9}
     mwmc segment list | sed -E '/^(tags|spaces|layout|title|status|tray) /d; s/ .*//' | sed -n '{1-9}p' | xargs -r mwmc segment toggle
+# Toggle power directly.
+mod4 + ctrl + p
+    mwmc segment toggle power
 mod4 + ctrl + shift + Escape
 	mwmc quit
 

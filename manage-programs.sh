@@ -1,5 +1,5 @@
 # Sourced by manage.sh. Each release is installed into a private directory.
-PROGRAMS=(launch view clip undocked desktop nod mwm lok s2 pinpass)
+PROGRAMS=(launch view clip undocked desktop nod mwm lok s2 pinpass st)
 MWM_DEPENDENCIES=(undocked nod)
 
 is_program() {
@@ -123,6 +123,7 @@ stage_program() {
             s2)       S2_INSTALL_DIR="$PREFIX/bin" sh "$stage/install.sh" install "$tag" ;;
             nod)      NOD_PREFIX="$stage/nod" sh "$stage/install.sh" install "$tag" ;;
             pinpass)  sh "$stage/install.sh" --version "$tag" --prefix "$PREFIX" ;;
+            st)       TERMINFO="$stage/terminfo" sh "$stage/install.sh" "$tag" ;;
         esac
     ) > "$stage/installer.log" 2>&1; then
         cat "$stage/installer.log" >&2
@@ -201,11 +202,16 @@ install_program_release() (
     printf '%s\n' "$tag" > "$stage/version"
     printf '%s\n' "$config_home" > "$stage/config-home"
     printf '%s\n' "$program_data" > "$stage/data-home"
-    (cd "$stage" && find prefix data \( -type f -o -type l \) -print0) > "$stage/files"
+    local -a release_paths=(prefix data)
+    if [[ -d $stage/terminfo ]]; then
+        release_paths+=(terminfo)
+    fi
+    (cd "$stage" && find "${release_paths[@]}" \( -type f -o -type l \) -print0) > "$stage/files"
     while IFS= read -r -d '' file; do
         case $file in
-            prefix/*) dest=$program_prefix/${file#prefix/} ;;
-            data/*)   dest=$program_data/${file#data/} ;;
+            prefix/*)   dest=$program_prefix/${file#prefix/} ;;
+            data/*)     dest=$program_data/${file#data/} ;;
+            terminfo/*) dest=$HOME/.terminfo/${file#terminfo/} ;;
         esac
         if [[ -n ${new_links[$dest]+set} ]]; then
             program_error "$app: multiple release files map to $dest"

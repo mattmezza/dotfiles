@@ -1,130 +1,73 @@
-dotfiles
-===
+# dotfiles
 
-This repository contains my personal configuration for my system. It is designed to work with a macOS system but it should be compatible with UNIX too (I used to have it on a Arch Linux machine before adapting it for my mac).
+![A compact mechanical keyboard on a slate desk lit in blue](media/keyboard.webp)
 
-It contains configuration for:
+My Arch Linux desktop configuration for X11, with [mwm](https://github.com/mattmezza/mwm) for window management, [Launch](https://github.com/mattmezza/launch) for workflows, and a patched [st](https://github.com/mattmezza/st) terminal. The same checkout holds my Zsh, tmux, Neovim, Git, and GnuPG configuration.
 
-- brew|cask and pacman|yay
-- zsh
-- tmux
-- Neovim
-- bookmarker
-- git
-- OSX (macOS)
-- xorg (X11)
-- cast (screen casting and recording)
+## Setup
 
-Symlinks are managed by `stow`.
-
-The Vim and i3 configurations and dmenu source live in `archive/`. To stow
-the Vim or i3 config manually, run `stow -d archive -t "$HOME" vim` or
-`stow -d archive -t "$HOME" i3` from the repo root.
-
-## my prompt
-
-I like a very simple and short prompt.
-
-Here's the shortest prompt you can get (from the home dir):
-```
-~ $
-```
-
-Here's instead the full prompt:
-
-```
-(venv) ~/dev/dir-a 127 a-very-looooooo...oooooong-branch+5 4s $
-```
-
-1. virtual environment, if active between parenthesis, colored
-2. directory, colored
-3. return code, if != 0, colored
-4. git branch, length adjustable, shortened in the middle, colored
-5. dirty files counter, colored
-6. time that the previous command took, if greater than a customizable threshold, colored
-7. prompt char (I like the $ sign for it, you can change it to > if you want)
-
-## the bookmarker
-
-This is a special html page with a bit of javascript in it. It serves me to speed up the process of opening web pages I access frequently for which only one part of the URL is dynamic (think about JIRA issues for instance "https://jira.company.tld/browse/1002").
-
-#### How does it work?
-
-- Add a bookmark on your browser pointing to: `file:///Users/matt/bookmarker.html#https://jira.company.tld/browse/PROJECT-$`
-  1. link to `bookmarker.html` via `file://` protocol
-  2. add destination URL as an anchor
-  3. in the destination URL, you can use `$` as a placeholder for the substitution
-- Visit the page with the particular anchor
-- `bookmarker.html` will prompt the variable part in a dialog
-- the variable part will be subsituted in the destination URL and you'll be redirected to it
-
-# Installation
-
-Run `./manage.sh stow` to link the dotfiles and system configs, and
-`./manage.sh unstow` to remove those links. The `install all` and `uninstall all`
-commands also apply and remove the links as part of the full setup and teardown.
-
-### Desktop programs on Linux
-
-`manage.sh` uses the tagged GitHub installers for Launch, View, Clip, Undocked,
-Desktop, Nod, mwm, lok, s2, and Pinpass. The installers verify the release checksums.
-User-local commands are linked into `~/.local/bin`. Repo configs are stowed under
-`${XDG_CONFIG_HOME:-~/.config}`. Graphical launchers and icons use
-`${XDG_DATA_HOME:-~/.local/share}`.
-
-The repo includes `lok/config.ini`, `nod/config.ini`, and `s2/config.ini` under
-that config directory. These files are read starting with lok v0.2.0, nod v0.3.0,
-and s2 v0.2.0. Pinpass uses `pinpass/config.ini` under the same directory.
+Clone into `~/dotfiles` and run the commands from the checkout. The X11 startup file references the checkout at `/home/matteo/dotfiles`. Adjust that path for a different location.
 
 ```sh
-./manage.sh install programs         # Install the desktop programs and their configs
-./manage.sh install mwm view         # Install individual programs
-./manage.sh status                   # Show managed releases and pins
-./manage.sh pin mwm v0.5.0            # Install and pin this tag
-./manage.sh upgrade                  # Upgrade managed programs, skipping pins
-./manage.sh unpin mwm
-./manage.sh upgrade mwm
-./manage.sh uninstall view           # Remove managed files and config links
+git clone https://github.com/mattmezza/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+./manage.sh stow
+./manage.sh install programs
 ```
 
-`pin mwm` pins the installed version. Pins survive uninstall and apply on
-reinstall. `install` keeps the version already installed, and `upgrade`
-selects the latest published release. Restart running programs from your normal
-desktop session when you want them to pick up the installed release.
+GNU Stow links packages into the home directory. The manager uses `sudo` for the links in `/usr/local/bin` and `/etc/keyd` and for the Lok locker and PAM helper. See `.arch-pacman` and `.arch-aur` for the system package inventories. Use `./manage.sh install pacco` to install the Zsh packages listed in `pacco.txt`.
 
-mwm uses Nod for its Notifications applet and Undocked for its Displays applet.
-Installing or pinning mwm, or upgrading an unpinned mwm, reuses available
-executables and installs either helper if missing. To upgrade all three managed
-programs, run `./manage.sh upgrade nod undocked mwm`.
-Uninstalling mwm leaves both helpers installed. Use
-`./manage.sh uninstall mwm nod undocked` to remove all three.
+Git LFS stores the wallpapers and README media. If the checkout contains pointer files for those assets, install Git LFS and run `git lfs pull`.
 
-NetworkManager and BlueZ are in the Arch package list. For requirements by
-applet, see the [mwm runtime dependency table](https://github.com/mattmezza/mwm#runtime-dependencies).
+## Desktop
 
-For existing user-local installs, run `./manage.sh install --replace programs`
-or name only the programs you want to migrate. Existing files at release
-destinations are backed up under
-`${XDG_STATE_HOME:-~/.local/state}/dotfiles/programs/<program>/backup.*`.
-If Stow reports a config conflict, move your local config aside or merge it into
-the repo before retrying. The mwm Stow package is `mwm`.
+Start the session with `startx`. The X11 startup file loads mwm, sxhkd, Picom, and the desktop helpers. Desktop applies the wallpaper at login. Wallust generates the colors read through Xresources, including the colors for st.
 
-Lok uses its upstream installer with `sudo` to install the setuid locker and
-PAM helper under `/usr/local`. Its installer preserves the PAM policy at
-`/etc/pam.d/lok-fingerprint`, including on uninstall.
+| Shortcut | Action |
+| --- | --- |
+| Super+Space | Open Launch |
+| Super+C | Open Launch’s calculator |
+| Super+B | Choose a browser profile |
+| Super+V | Browse clipboard history |
+| Super+E | Open the emoji picker |
+| Super+Enter | Open st |
+| Super+1–9 or Super+0 | Focus an mwm tag |
+| Print | Select a region to capture |
+| Super+Alt+T | Open Cast controls |
 
-### Cast
+Edit `sxhkd/.config/sxhkd/sxhkdrc` and run `pkill -USR1 -x sxhkd` to reload the hotkeys. Launch reads its custom workflows from `launch/.config/launch/config.ini`.
 
-Cast's configuration is managed in `cast/.config/cast/cast.conf` and linked to
-`~/.config/cast/cast.conf`. To install or remove only this package, run `stow cast`
-or `stow -D cast` from this directory.
+Launch’s Sound workflow opens the audio controls once Sound is installed. `./manage.sh stow` links its settings into `~/.config/sound` or `$XDG_CONFIG_HOME/sound`. [Sound installation](https://github.com/mattmezza/sound#install)
 
-`dmcast` (in the `bin` Stow package) opens cascading Cast controls in Launch.
-Choose `blurred` or `solid pause` to enter a title and subtitle and activate that
-live-screen style. Text suggestions are remembered per style: Enter accepts,
-Tab edits, `Clear text` removes, and Escape cancels before applying changes.
-`dmcast layout` opens the layout chooser directly.
-The menu can start the daemon with recordings in `~/screenshots`; startup output
-is logged to `${XDG_CACHE_HOME:-~/.cache}/dmcast/daemon.log`. It also covers split
-geometry, camera placement/shape/aspect, zoom, recording effects, overlays, audio
-gains/sources, capture, named presets, preview, status, config reload, and quitting.
+Undocked has presets for the laptop, the home monitor, and two office docks. Both office presets put two external monitors side by side above the primary laptop panel. Undocked matches each layout by its monitor fingerprints. Run `undocked presets` to see saved layouts and their match status.
+
+## Managed apps
+
+The manager installs tagged GitHub releases for Launch, View, Clip, Undocked, Desktop, Nod, mwm, Lok, s2, Pinpass, and st. Their installers verify SHA-256 checksums. Commands are linked into `~/.local/bin`, app settings go under `${XDG_CONFIG_HOME:-~/.config}`, and desktop entries and icons go under `${XDG_DATA_HOME:-~/.local/share}`. The st release is a statically linked Linux x86_64 binary with terminfo linked into `~/.terminfo`.
+
+The X11 session puts `~/.local/bin` ahead of `/usr/local/bin`, so newly launched terminals use the managed binary even when an older source install is present.
+
+```sh
+./manage.sh install st              # Install the terminal
+./manage.sh install mwm view        # Install selected apps
+./manage.sh status                  # Show versions and pins
+./manage.sh pin st v0.1.0            # Install and pin a release
+./manage.sh unpin st
+./manage.sh upgrade                 # Upgrade installed, unpinned apps
+./manage.sh uninstall view
+```
+
+`install` keeps a managed app at its installed version. `upgrade` selects the latest published release and skips pins. Pins survive uninstall. Restart an app to use its newly installed version.
+
+For existing user-local files at an install destination, use `./manage.sh install --replace st` or name the apps to migrate. The manager saves the displaced files in `${XDG_STATE_HOME:-~/.local/state}/dotfiles/programs/<app>/backup.*`. If Stow reports a conflict with an app’s config, merge the local config into the checkout or move it aside first.
+
+mwm uses Nod for notifications and Undocked for displays. Installing mwm adds either helper if its executable is missing. Use `./manage.sh upgrade nod undocked mwm` to update all three. For applet dependencies, see the [mwm runtime requirements](https://github.com/mattmezza/mwm#runtime-dependencies).
+
+Lok installs its system helper under `/usr/local` and preserves the PAM policy at `/etc/pam.d/lok-fingerprint` on uninstall. Run `./manage.sh unstow` to remove the dotfile links. Use `./manage.sh uninstall programs` to remove the managed app releases.
+
+## Shell and tools
+
+- **Zsh prompt** shows the current directory, plus the active virtual environment, a failed exit status, the Git branch and dirty-file count, and the duration of long commands. At home with a clean prompt it reads `~ $`.
+- **Cast** reads `~/.config/cast/cast.conf`. Run `dmcast` for the Launch menus for layouts, privacy screens, camera and audio, overlays, and recording. `dmcast layout` opens the layout picker directly. When started from the menu, Cast writes recordings to `~/screenshots` and logs to `${XDG_CACHE_HOME:-~/.cache}/dmcast/daemon.log`.
+- **Bookmarker** prompts for the variable part of a URL and redirects to it. For example, bookmark `file:///home/matteo/bookmarker.html#https://jira.example.com/browse/PROJECT-$` to open a Jira issue by number.
+- **Archive** holds the old Vim, i3, and dmenu setups. To link an archived config, run `stow -d archive -t "$HOME" vim` or substitute `i3`.
