@@ -75,7 +75,6 @@ export PACCO_DIR="$DOT/pacchi"
 export PACCO_FILE="$DOT/pacco.txt"
 export GPG_TTY=$(tty)
 export LC_ALL=en_US.UTF-8
-export TERM=st-256color
 export QT_QPA_PLATFORMTHEME=qt5ct
 export QT_QPA_PLATFORMTHEME=qt6ct
 export GTK_THEME=Adwaita:dark
@@ -92,7 +91,6 @@ loop() {
 }
 alias vim="nvim"
 alias vi="nvim"
-alias tmux="TERM=xterm-256color tmux"
 alias hop="TERM=xterm-256color hop"
 alias ..="cd .."
 alias ...="cd ../.."
