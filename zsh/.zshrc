@@ -23,7 +23,21 @@ autoload -U compinit && compinit
 add_sudo() { BUFFER="sudo "$BUFFER; zle end-of-line; }
 zle -N add_sudo
 bindkey "^s" add_sudo
-bindkey "^k" clear-screen
+
+# Word movement and deletion at the prompt.
+for word_motion_keymap in main vicmd; do
+    bindkey -M "$word_motion_keymap" "${terminfo[kLFT5]:-\e[1;5D}" backward-word
+    bindkey -M "$word_motion_keymap" "${terminfo[kRIT5]:-\e[1;5C}" forward-word
+    # Preserve plain Backspace on terminals that send Ctrl+H for it.
+    if [[ -n "${terminfo[kbs]}" && "${terminfo[kbs]}" != $'\x08' ]]; then
+        bindkey -M "$word_motion_keymap" '^h' backward-word
+    fi
+    # st sends Meta-Backspace for Ctrl+Backspace as well.
+    bindkey -M "$word_motion_keymap" '^[^?' backward-kill-word
+    bindkey -M "$word_motion_keymap" '^l' forward-word
+    bindkey -M "$word_motion_keymap" '^k' clear-screen
+done
+unset word_motion_keymap
 
 # Updates editor information when the keymap changes.
 zle-keymap-select() {
