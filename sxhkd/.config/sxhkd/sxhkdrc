@@ -120,13 +120,11 @@ mod4 + ctrl + shift + {h,j,k,l}
 mod4 + ctrl + shift + alt + {h,j,k,l}
     mwmc win move {-20 0,0 20,0 -20,20 0}
 
-# --- window state ---
-mod4 + ctrl + shift + f
-    mwmc win toggle float
+# --- window mode ---
+mod4 + ctrl + shift + {n,f,s}
+	mwmc win mode {normal,float,sticky}
 mod4 + ctrl + shift + z
 	mwmc win toggle full
-mod4 + ctrl + shift + s
-	mwmc win toggle sticky
 mod4 + q
     mwmc win close
 
