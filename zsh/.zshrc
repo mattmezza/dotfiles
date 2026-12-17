@@ -24,10 +24,13 @@ add_sudo() { BUFFER="sudo "$BUFFER; zle end-of-line; }
 zle -N add_sudo
 bindkey "^s" add_sudo
 
-# Word movement and deletion at the prompt.
+# Cursor movement and word deletion at the prompt.
 for word_motion_keymap in main vicmd; do
     bindkey -M "$word_motion_keymap" "${terminfo[kLFT5]:-\e[1;5D}" backward-word
     bindkey -M "$word_motion_keymap" "${terminfo[kRIT5]:-\e[1;5C}" forward-word
+    # st also sends these arrow sequences for Ctrl+Shift+H/L.
+    bindkey -M "$word_motion_keymap" "${terminfo[kUP6]:-\e[1;6A}" beginning-of-line
+    bindkey -M "$word_motion_keymap" "${terminfo[kDN6]:-\e[1;6B}" end-of-line
     # Preserve plain Backspace on terminals that send Ctrl+H for it.
     if [[ -n "${terminfo[kbs]}" && "${terminfo[kbs]}" != $'\x08' ]]; then
         bindkey -M "$word_motion_keymap" '^h' backward-word
